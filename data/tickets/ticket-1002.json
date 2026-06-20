@@ -1,0 +1,8 @@
+{
+  "id": "1002",
+  "title": "Fix regression: discount applied twice on checkout",
+  "description": "CheckoutPage calls ApiClient.applyDiscount and OrderPage re-applies discount on navigation. DiscountService must be idempotent when the same order is evaluated twice. Add guard in OrderService.RecalculateTotals.",
+  "acceptanceCriteria": "- Single discount application per order\n- ApiClient.applyDiscount called only from CheckoutPage\n- Add unit tests for DiscountService idempotency",
+  "linkedModules": ["DiscountService", "OrderService", "CheckoutPage", "ApiClient"],
+  "status": "In Progress"
+}

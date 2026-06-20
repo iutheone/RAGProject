@@ -1,0 +1,84 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.12.5
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/6333"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  ollama-init:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_started
+    restart: "no"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        sleep 15
+        OLLAMA_HOST=http://ollama:11434 ollama pull nomic-embed-text
+        OLLAMA_HOST=http://ollama:11434 ollama pull qwen3:8b
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    ports:
+      - "5000:5000"
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+      ollama-init:
+        condition: service_completed_successfully
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Qdrant__Host: qdrant
+      Qdrant__Port: "6334"
+      Ollama__Embedding__BaseUrl: http://ollama:11434
+      Ollama__Chat__BaseUrl: http://ollama:11434
+      Connectors__TicketsPath: data/tickets
+      Connectors__ConfluencePath: data/confluence
+      Connectors__BackendPath: data/backend
+      Connectors__FrontendPath: data/frontend
+      Connectors__DatabasePath: data/database
+      Indexing__RunOnStartup: "true"
+    volumes:
+      - ./data:/app/data:ro
+
+  streamlit:
+    build:
+      context: .
+      dockerfile: Dockerfile.streamlit
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+    environment:
+      API_URL: http://api:5000
+
+volumes:
+  qdrant_data:
+  ollama_data:

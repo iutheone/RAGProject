@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ImpactAnalysisRAG.Application\ImpactAnalysisRAG.Application.csproj" />
+    <ProjectReference Include="..\ImpactAnalysisRAG.Domain\ImpactAnalysisRAG.Domain.csproj" />
+    <ProjectReference Include="..\ImpactAnalysisRAG.CodeParser\ImpactAnalysisRAG.CodeParser.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="8.0.0" />
+  </ItemGroup>
+
+</Project>

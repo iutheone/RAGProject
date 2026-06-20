@@ -1,0 +1,8 @@
+{
+  "id": "1001",
+  "title": "Implement customer discount eligibility rules",
+  "description": "Add discount eligibility evaluation to the order checkout flow. DiscountService must check loyalty tier, order subtotal, and promotional codes before applying discounts. OrderService orchestrates pricing and delegates discount calculation to DiscountService.",
+  "acceptanceCriteria": "- DiscountService.ApplyDiscountAsync returns adjusted total\n- Orders below $50 are ineligible unless loyalty tier is Gold\n- Promo code WELCOME10 applies 10% for first-time customers\n- OrderController exposes POST /api/orders/{id}/apply-discount\n- Update OrderPage and CheckoutPage to display discount breakdown",
+  "linkedModules": ["DiscountService", "OrderService", "OrderController", "OrderPage", "CheckoutPage"],
+  "status": "Done"
+}
